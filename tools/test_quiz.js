@@ -101,7 +101,7 @@ test("terminal type: fixed picks CCV Duo-Base and flags mobile-only providers", 
   assert.strictEqual(row(r, "worldline").fits, true);
   assert.strictEqual(row(r, "viva").fits, true);
   r.top3.forEach((x) => assert.ok(x.fits));
-  assert.deepStrictEqual(r.top3.map((x) => x.provider.id).sort(), ["ccv", "viva", "worldline"]);
+  assert.deepStrictEqual(r.top3.map((x) => x.provider.id), ["viva", "mollie", "worldline"]);
   const m = compute(Object.assign({}, base, { type: "mobiel" }));
   assert.strictEqual(row(m, "ccv").plan.id, "a77-huur");
   m.rows.forEach((x) => assert.strictEqual(x.fits, x.provider.id !== "bancontactpro", x.provider.id));
@@ -110,9 +110,10 @@ test("terminal type: fixed picks CCV Duo-Base and flags mobile-only providers", 
 
 test("providers without public prices get no amount", () => {
   const r = compute(base);
-  assert.deepStrictEqual(r.onRequest.map((o) => o.provider.id).sort(), ["axepta", "mollie"]);
+  assert.deepStrictEqual(r.onRequest.map((o) => o.provider.id).sort(), ["axepta", "stripe"]);
   r.onRequest.forEach((o) => assert.ok(o.note.length > 20));
-  assert.ok(!row(r, "mollie") && !row(r, "axepta"));
+  assert.ok(!row(r, "stripe") && !row(r, "axepta"));
+  near(row(r, "mollie").monthly, 20 + 6750 * 0.002 + 307 * 0.15 + 750 * 0.015 + 34 * 0.10, "Mollie Pro in store"); // 94,20; pay as you go would be 114,75
 });
 
 test("current provider: difference with the cheapest fitting provider", () => {
@@ -166,7 +167,9 @@ test("online: hand-calculated (7.500 euro, order of 45 euro, 167 orders, 117 Ban
   // myPOS: One 149,25+33,40 = 182,65; Plus 19+111,75+25,05 = 155,80; Pro 39+26,25+14,04+31,28+6,00 = 116,57
   assert.strictEqual(row(r, "mypos").plan.id, "pro-online");
   near(row(r, "mypos").monthly, 39 + 5250 * 0.005 + 117 * 0.12 + 2250 * 0.0139 + 50 * 0.12, "myPOS Pro online");
-  assert.deepStrictEqual(r.onRequest.map((o) => o.provider.id).sort(), ["axepta", "mollie", "stripe", "worldline"]);
+  assert.deepStrictEqual(r.onRequest.map((o) => o.provider.id).sort(), ["axepta", "worldline"]);
+  near(row(r, "mollie").monthly, 117 * 0.39 + 2250 * 0.018 + 50 * 0.25, "Mollie online");
+  near(row(r, "stripe").monthly, 117 * 0.35 + 2250 * 0.015 + 50 * 0.25, "Stripe online");
   assert.ok(!row(r, "worldline") && !row(r, "ccv") && !row(r, "bancontactpro"));
   assert.strictEqual(r.current.status, row(r, "viva") === r.top3[0] ? "best" : "cheaper");
   r.rows.forEach((x) => assert.ok(Math.abs(x.lines.reduce((s, l) => s + l.amount, 0) - x.monthly) < 0.03, x.provider.id + " lines"));

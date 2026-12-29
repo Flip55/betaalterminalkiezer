@@ -51,8 +51,8 @@ window.QUIZ_CONFIG = {
   },
 
   start: {
-    title: "Wat kost betaald worden jou per maand?",
-    subtitle: "Terminal, smartphone, QR-code of webshop: beantwoord enkele korte vragen en zie per aanbieder de geschatte maandkost, met de berekening erbij.",
+    title: "Betaalterminals en betaaloplossingen vergelijken",
+    subtitle: "Wat kost betaald worden jou per maand? Terminal, smartphone, QR-code of webshop: beantwoord enkele korte vragen en zie per aanbieder de geschatte maandkost, met de berekening erbij.",
     button: "Bereken mijn maandkost",
     note: "6 tot 9 vragen · 1 minuut · geen gegevens nodig",
     resume: "Ga verder waar je gebleven was",
@@ -223,6 +223,8 @@ window.QUIZ_CONFIG = {
         { id: "sumup", label: "SumUp" },
         { id: "mypos", label: "myPOS" },
         { id: "viva", label: "Viva.com" },
+        { id: "mollie", label: "Mollie" },
+        { id: "stripe", label: "Stripe" },
         { id: "bancontactpro", label: "Bancontact Pro (QR-code)" },
         { id: "andere", label: "Een andere aanbieder of via mijn bank" }
       ]
@@ -530,17 +532,59 @@ window.QUIZ_CONFIG = {
     {
       id: "mollie",
       name: "Mollie",
-      onRequest: {
-        winkel: "Mollie publiceert tarieven voor betalingen in de zaak, maar op de pagina die we konden nakijken staat geen tarief voor Bancontact aan de terminal. Zonder dat tarief rekenen we niets uit.",
-        online: "Op de internationale prijspagina van Mollie staat voor Bancontact 1,40% + € 0,25 en voor kaarten van particulieren uit Europa 1,80% + € 0,25. Andere bronnen noemen voor Belgische accounts een vast bedrag van € 0,39 per Bancontact-betaling. We konden niet bevestigen welk tarief voor jou geldt en rekenen daarom niets uit."
-      },
-      sources: [{ label: "mollie.com, pagina Pricing", url: "https://www.mollie.com/pricing" }]
+      plans: [
+        {
+          id: "payg",
+          label: "Pay as you go",
+          types: ["mobiel", "vast", "smartphone"],
+          monthly: [],
+          debit: { pct: 0.015 },
+          credit: { pct: 0.018, fixed: 0 },
+          oneOff: [{ label: "Tap-terminal (mobiele of vaste terminal: € 350; met Tap to Pay op je eigen smartphone heb je geen toestel nodig)", amount: 95 }],
+          notes: [
+            "Geen maandelijkse kost. 1,50% voor lokale debetkaarten zoals Bancontact, 1,80% voor andere kaarten van particulieren.",
+            "Zakelijke kaarten en American Express hebben een hoger tarief."
+          ]
+        },
+        {
+          id: "pro",
+          label: "Pro",
+          types: ["mobiel", "vast", "smartphone"],
+          monthly: [{ label: "abonnement Pro", amount: 20 }],
+          debit: { pct: 0.002, fixed: 0.15 },
+          credit: { pct: 0.015, fixed: 0.10 },
+          oneOff: [{ label: "Tap-terminal (mobiele of vaste terminal: € 350; met Tap to Pay op je eigen smartphone heb je geen toestel nodig)", amount: 95 }],
+          notes: [
+            "€ 20 per maand. Lokale debetkaarten zoals Bancontact: € 0,15 + 0,20%. Andere kaarten van particulieren: € 0,10 + 1,50%.",
+            "Zakelijke kaarten en American Express hebben een hoger tarief."
+          ]
+        },
+        {
+          id: "online", channel: "online", label: "Online betalingen",
+          monthly: [],
+          debit: { fixed: 0.39 },
+          credit: { pct: 0.018, fixed: 0.25 },
+          oneOff: [],
+          notes: ["Geen maandelijkse kost en geen opstartkost voor online betalingen.", "Zakelijke kaarten en kaarten van buiten Europa hebben een hoger tarief."]
+        }
+      ],
+      sources: [{ label: "mollie.com, Belgische pagina Tarieven", url: "https://www.mollie.com/be/pricing" }]
     },
     {
       id: "stripe",
       name: "Stripe",
-      onRequest: { online: "Stripe aanvaardt Bancontact en kaarten voor Belgische ondernemingen. Het tarief voor België konden we niet nakijken op de site van Stripe." },
-      sources: [{ label: "docs.stripe.com, pagina Bancontact", url: "https://docs.stripe.com/payments/bancontact" }]
+      plans: [
+        {
+          id: "online", channel: "online", label: "Online betalingen, standaardtarief",
+          monthly: [],
+          debit: { fixed: 0.35 },
+          credit: { pct: 0.015, fixed: 0.25 },
+          oneOff: [],
+          notes: ["Geen opstartkost. 1,5% + € 0,25 geldt voor standaardkaarten uit de Europese Economische Ruimte; premiumkaarten en kaarten van buiten Europa kosten meer.", "Voor grote volumes biedt Stripe tarieven op maat."]
+        }
+      ],
+      onRequest: { winkel: "Stripe Terminal kost 1,4% + € 0,10 voor kaarten uit de Europese Economische Ruimte, met kaartlezers vanaf € 59. Een tarief voor Bancontact aan de terminal staat niet op de Belgische prijspagina. Zonder dat tarief rekenen we niets uit." },
+      sources: [{ label: "stripe.com, Belgische pagina Pricing", url: "https://stripe.com/en-be/pricing" }]
     },
     {
       id: "axepta",

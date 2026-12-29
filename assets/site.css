@@ -222,3 +222,28 @@ footer.site a{color:var(--muted)}
 .post th,.post td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .post th{font-weight:600;border-bottom:2px solid var(--ink)}
 .post td:last-child,.post th:last-child{padding-right:0}
+
+/* FAQ and related links */
+.faq{margin-top:44px}
+.faq h2,.related h2{font-size:1.4rem;margin-bottom:10px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:first-of-type{border-top:1px solid var(--line)}
+.faq summary{cursor:pointer;padding:14px 28px 14px 0;font-weight:600;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:10px;font-size:1.4rem;font-weight:400;color:var(--accent-dark)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{margin:0 0 16px;color:var(--ink)}
+.related{margin-top:36px}
+.related ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.related a{font-weight:600}
+
+/* Provider, versus and sector pages */
+.post.wide{max-width:920px}
+.post.wide .intro,.post.wide>p,.post.wide>ul,.post.wide>ol,.post.wide .faq,.post.wide .related{max-width:720px}
+.post table small{color:var(--muted)}
+.post .tablewrap{overflow-x:auto}
+.linklist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.linklist a{display:inline-block;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--white);text-decoration:none;font-weight:600;font-size:.95rem}
+.linklist a:hover{border-color:var(--ink)}
+.band h3.sub{font-size:1.1rem;margin:22px 0 0}
+@media (max-width:640px){.post table{font-size:.88rem}.post th,.post td{padding-right:8px}}

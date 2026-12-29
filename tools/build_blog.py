@@ -12,7 +12,8 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from layout import BRAND, CHECKED, CTA_LABEL, SITE, foot, head  # noqa: E402
+from blog_extra import EXTRA_LINKS, FAQ, FIRST_BATCH, MODIFIED, OLD, RELATED, SECOND_BATCH
+from layout import BRAND, CHECKED, CTA_LABEL, ORG, SITE, breadcrumbs, faq_html, faq_ld, foot, head  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "blog"
@@ -50,6 +51,7 @@ ARTICLES = [
 <tr><td>CCV, Compact A77 in huur</td><td>€ 81,71</td></tr>
 <tr><td>myPOS, Pro</td><td>€ 82,52</td></tr>
 <tr><td>SumUp, Betalingen Plus</td><td>€ 93,25</td></tr>
+<tr><td>Mollie, Pro</td><td>€ 94,20</td></tr>
 <tr><td>Worldline, Saturn 1000F2 in huur</td><td>€ 94,81</td></tr>
 </table>
 <p>Bij Viva.com staat de prijs van het toestel niet op de tarievenpagina. Die komt er dus nog bij.</p>
@@ -77,6 +79,7 @@ ARTICLES = [
 <ul>
 <li><strong>SumUp, Betaal naar gebruik:</strong> 1,69% per betaling. De kaartlezer Solo Lite kost 34 euro zonder btw.</li>
 <li><strong>myPOS One:</strong> 1,49% per betaling, geen maandelijkse kost.</li>
+<li><strong>Mollie, Pay as you go:</strong> 1,50% voor Bancontact en 1,80% voor andere kaarten van particulieren. De Tap-terminal kost 95 euro.</li>
 <li><strong>Worldline Tap on Mobile:</strong> een app op je Android-smartphone, zonder maandelijkse kost of activatiekost. 0,13 euro per Belgische debetbetaling.</li>
 </ul>
 <p>Viva.com heeft een Zero-pakket zonder maandprijs, maar met een minimumbedrag van 4,99 euro per maand.</p>
@@ -86,6 +89,7 @@ ARTICLES = [
 <tr><th>Aanbieder en formule</th><th>Geschat per maand</th></tr>
 <tr><td>Viva.com, Default-pakket</td><td>€ 16,07</td></tr>
 <tr><td>myPOS One</td><td>€ 22,35</td></tr>
+<tr><td>Mollie, Pay as you go</td><td>€ 22,95</td></tr>
 <tr><td>SumUp, Betaal naar gebruik</td><td>€ 25,35</td></tr>
 <tr><td>CCV, Compact A77 in huur</td><td>€ 45,87</td></tr>
 <tr><td>Worldline, Saturn 1000F2 in huur</td><td>€ 51,73</td></tr>
@@ -112,6 +116,7 @@ ARTICLES = [
 <tr><td>myPOS</td><td>1,49% (One), 0,99% (Plus) of € 0,12 (Pro)</td></tr>
 <tr><td>CCV</td><td>€ 0,240 tot € 0,075, naargelang je aantal betalingen per maand</td></tr>
 <tr><td>SumUp</td><td>1,69%, of 0,99% met Betalingen Plus (geen apart Bancontact-tarief vermeld)</td></tr>
+<tr><td>Mollie</td><td>1,50% (Pay as you go) of € 0,15 + 0,20% (Pro)</td></tr>
 <tr><td>Bancontact Pro, QR-code zonder terminal</td><td>€ 0,06</td></tr>
 </table>
 <h2>Wat betekent dat in centen?</h2>
@@ -285,6 +290,7 @@ ARTICLES = [
 <ul>
 <li><strong>Worldline Tap on Mobile:</strong> geen maandelijkse kost en geen activatiekost. 0,13 euro per Belgische debetbetaling, 1,40% + 0,10 euro per kredietkaart. De app werkt op Android 12 of hoger; voor iPhone heeft Worldline een apart aanbod.</li>
 <li><strong>myPOS:</strong> Tap to Pay zit in elke formule, aan het tarief van die formule: 1,49% zonder maandelijkse kost.</li>
+<li><strong>Mollie:</strong> Tap to Pay op je eigen iPhone of Android-toestel, aan 1,50% voor Bancontact zonder maandelijkse kost.</li>
 <li><strong>Axepta BNP Paribas Soft:</strong> de app is gratis, met een minimumfactuur van 5 euro per maand. De transactiekosten staan niet op de site.</li>
 </ul>
 <h2>Voor wie is het geschikt?</h2>
@@ -352,14 +358,16 @@ ARTICLES = [
 <h2>Wat kost een online betaling?</h2>
 <table>
 <tr><th>Aanbieder</th><th>Bancontact online</th><th>Visa en Mastercard (particulier, Europa)</th></tr>
+<tr><td>Stripe</td><td>€ 0,35</td><td>1,5% + € 0,25</td></tr>
+<tr><td>Mollie</td><td>€ 0,39</td><td>1,80% + € 0,25</td></tr>
 <tr><td>Viva.com</td><td>€ 0,37</td><td>2,19% + € 0,24</td></tr>
 <tr><td>myPOS One</td><td>1,99% + € 0,20</td><td>1,99% + € 0,20</td></tr>
 <tr><td>myPOS Pro (€ 39 per maand)</td><td>0,50% + € 0,12</td><td>1,39% + € 0,12</td></tr>
 <tr><td>SumUp</td><td colspan="2">2,50% per online betaling</td></tr>
 </table>
-<p>Mollie en Stripe zijn bekende namen voor webshops. Hun tarief voor België konden we niet bevestigen, dus staan ze hier zonder bedrag.</p>
+<p>Bij Stripe geldt het kaarttarief voor standaardkaarten; premiumkaarten kosten meer.</p>
 <h2>Een voorbeeld</h2>
-<p>Een webshop met 3.750 euro omzet per maand en bestellingen van gemiddeld 45 euro krijgt ongeveer 83 bestellingen. Met de tarieven hierboven kost dat ongeveer 57 euro per maand bij Viva.com, 78 euro bij myPOS en 94 euro bij SumUp.</p>
+<p>Een webshop met 3.750 euro omzet per maand en bestellingen van gemiddeld 45 euro krijgt ongeveer 83 bestellingen. Met de tarieven hierboven kost dat per maand ongeveer 43 euro bij Stripe, 49 euro bij Mollie, 57 euro bij Viva.com, 78 euro bij myPOS en 94 euro bij SumUp.</p>
 <h2>Waar let je nog op?</h2>
 <ol>
 <li>Bestaat er een plug-in voor jouw webshopplatform, en kost die iets extra?</li>
@@ -648,7 +656,6 @@ CTA = f"""<aside class="closing">
   <a class="btn primary" href="../index.html#quiz">{CTA_LABEL}</a>
 </aside>
 """
-BLOG_NOTE_EXTRA = "De artikels zijn testinhoud en niet door een specialist nagelezen."
 
 
 def minutes(body: str) -> int:
@@ -656,29 +663,45 @@ def minutes(body: str) -> int:
 
 
 def build() -> None:
-    from layout import NOTE
-    note = (NOTE + " " + BLOG_NOTE_EXTRA).strip()
     OUT.mkdir(exist_ok=True)
+    by_slug = {a["slug"]: a for a in ARTICLES}
     items = {key: [] for key, _ in CATS}
     for a in ARTICLES:
+        slug = a["slug"]
+        path = f"blog/{slug}.html"
         esc_title = html.escape(a["title"])
         esc_sum = html.escape(a["summary"])
         mins = minutes(a["body"])
+        faqs = FAQ[slug]
+        related = "".join(
+            f'<li><a href="{r}.html">{html.escape(by_slug[r]["title"])}</a></li>' for r in RELATED[slug])
+        related += "".join(f'<li><a href="{href}">{html.escape(label)}</a></li>' for label, href in EXTRA_LINKS.get(slug, []))
+        ld = [
+            {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["summary"],
+             "datePublished": FIRST_BATCH if slug in OLD else SECOND_BATCH, "dateModified": MODIFIED,
+             "inLanguage": "nl-BE", "image": SITE + "assets/og.jpg", "mainEntityOfPage": SITE + path,
+             "author": ORG, "publisher": ORG},
+            faq_ld(faqs),
+            breadcrumbs([("Home", ""), ("Blog", "blog/"), (a["title"], path)]),
+        ]
         page = (
-            head(a["title"] + " | " + BRAND, a["summary"], "../", "blog", note, path=f'blog/{a["slug"]}.html')
+            head(a["title"] + " | " + BRAND, a["summary"], "../", "blog", path=path, jsonld=ld, og_type="article")
             + '<article class="post">\n'
             + '<p class="back"><a href="index.html">Alle artikels</a></p>\n'
             + f"<h1>{esc_title}</h1>\n"
-            + f'<p class="meta">{DATE}, {mins} minuten lezen</p>\n'
+            + f'<p class="meta">Bijgewerkt op {DATE}, {mins} minuten lezen</p>\n'
             + f'<p class="intro">{esc_sum}</p>\n'
             + a["body"].strip()
-            + "\n</article>\n"
+            + "\n"
+            + faq_html(faqs)
+            + f'<section class="related"><h2>Lees ook</h2>\n<ul>{related}</ul></section>\n'
+            + "</article>\n"
             + CTA
             + foot("../")
         )
-        (OUT / f'{a["slug"]}.html').write_text(page, encoding="utf-8")
+        (OUT / f"{slug}.html").write_text(page, encoding="utf-8")
         items[a["cat"]].append(
-            f'<li><a href="{a["slug"]}.html"><h3>{esc_title}</h3></a>'
+            f'<li><a href="{slug}.html"><h3>{esc_title}</h3></a>'
             f"<p>{esc_sum}</p><p class=\"meta\">{mins} minuten lezen</p></li>"
         )
     sections = "".join(
@@ -686,7 +709,8 @@ def build() -> None:
         for key, label in CATS if items[key]
     )
     index = (
-        head("Blog | " + BRAND, "Praktische artikels over betaaloplossingen voor ondernemers in België: terminal, smartphone, QR-code en webshop.", "../", "blog", note, path="blog/")
+        head("Blog | " + BRAND, "Praktische artikels over betaaloplossingen voor ondernemers in België: terminal, smartphone, QR-code en webshop.", "../", "blog", path="blog/",
+             jsonld=[breadcrumbs([("Home", ""), ("Blog", "blog/")])])
         + '<div class="page-head"><h1>Een betaaloplossing kiezen, zonder jargon</h1>'
         + f'<p class="lead">{len(ARTICLES)} artikels over terminals, betalen via smartphone, QR-codes, online betalingen en je kassa.</p></div>\n'
         + sections
@@ -694,15 +718,7 @@ def build() -> None:
         + foot("../")
     )
     (OUT / "index.html").write_text(index, encoding="utf-8")
-
-    # sitemap.xml and robots.txt for the live domain
-    urls = ["", "betaalterminals.html", "smartphone-en-qr.html", "online-betalen.html", "kassasystemen.html", "blog/"]
-    urls += [f'blog/{a["slug"]}.html' for a in ARTICLES]
-    sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sitemap += "".join(f"  <url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n"
-    (ROOT / "sitemap.xml").write_text(sitemap, encoding="utf-8")
-    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n", encoding="utf-8")
-    print(f"Built {len(ARTICLES)} articles in {OUT}, sitemap.xml ({len(urls)} URLs) and robots.txt")
+    print(f"Built {len(ARTICLES)} articles in {OUT}")
 
 
 if __name__ == "__main__":

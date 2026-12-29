@@ -14,7 +14,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from layout import BRAND, CHECKED, CHECKED_OTHER, CTA_LABEL, foot, head  # noqa: E402
+from layout import BRAND, CHECKED, CHECKED_OTHER, CTA_LABEL, PROVIDER_SLUGS, foot, head  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -68,12 +68,12 @@ TERMINALS = [
      ("viva.com, pagina Tarieven", "https://www.viva.com/nl-be/pricing")),
     ("Mollie", "Terminal en online betalingen bij één aanbieder",
      "Betaalaanbieder voor online betalingen en betalingen in de zaak.",
-     ["Pay as you go: geen maandkost, één terminal",
-      "Pro: € 20 per maand, één terminal inbegrepen, extra terminals € 20 per maand",
+     ["Pay as you go, zonder maandkost: 1,50% voor lokale debetkaarten zoals Bancontact, 1,80% voor andere kaarten van particulieren",
+      "Pro, € 20 per maand: € 0,15 + 0,20% voor lokale debetkaarten, € 0,10 + 1,50% voor andere kaarten",
       "Toestellen: Tap-terminal € 95, mobiele of vaste terminal € 350",
-      "Betalingen aannemen op je eigen iPhone of Android-toestel kan zonder terminal"],
-     "Het tarief voor Bancontact aan de terminal stond niet op de pagina die we nakeken. Daarom niet in de rekentool.", ON_REQUEST,
-     ("mollie.com, pagina Pricing", "https://www.mollie.com/pricing")),
+      "Betalingen aannemen op je eigen smartphone kan zonder terminal"],
+     "Publieke tarieven.", IN_TOOL,
+     ("mollie.com, Belgische pagina Tarieven", "https://www.mollie.com/be/pricing")),
     ("Axepta BNP Paribas", "Terminal via BNP Paribas Fortis",
      "Geregistreerde betalingsinstelling en partner van BNP Paribas Fortis voor betaalterminals.",
      ["All-in-One Grow: een vast bedrag van 35, 55, 75 of 115 euro per maand voor de huur van de terminal met een transactievolume",
@@ -126,9 +126,11 @@ SOFT = [
      ("bnpparibasfortis.be, pagina Axepta BNP Paribas Soft", "https://www.bnpparibasfortis.be/nl/public/ondernemers/dagelijks-bankieren/betalingen/betaalsystemen/betaalapp-axepta-bnp-paribas-soft")),
     ("Mollie Tap to Pay", "Betalen op je eigen iPhone of Android-toestel",
      "Mollie laat je contactloze betalingen aannemen op je eigen toestel, zonder extra terminal.",
-     ["Geen kost voor een toestel", "Pay as you go zonder maandkost, of Pro voor € 20 per maand"],
-     "Het tarief voor Bancontact stond niet op de pagina die we nakeken.", ON_REQUEST,
-     ("mollie.com, pagina Pricing", "https://www.mollie.com/pricing")),
+     ["Geen kost voor een toestel",
+      "Pay as you go, zonder maandkost: 1,50% voor lokale debetkaarten zoals Bancontact",
+      "Pro, € 20 per maand: € 0,15 + 0,20% voor lokale debetkaarten"],
+     "Publieke tarieven.", IN_TOOL,
+     ("mollie.com, Belgische pagina Tarieven", "https://www.mollie.com/be/pricing")),
 ]
 
 ONLINE = [
@@ -153,17 +155,19 @@ ONLINE = [
      "Publieke tarieven. Of Bancontact online kan, staat niet op de prijspagina.", IN_TOOL,
      ("sumup.com, pagina Prijzen", "https://www.sumup.com/nl-be/prijzen/")),
     ("Mollie", "Betaalaanbieder voor webshops",
-     "Betaalaanbieder voor online betalingen en betalingen in de zaak, zonder minimumkosten of vast contract.",
-     ["Internationale prijspagina: Bancontact 1,40% + € 0,25",
-      "Kaarten van particulieren uit Europa: 1,80% + € 0,25",
-      "Je betaalt alleen voor geslaagde betalingen"],
-     "Andere bronnen noemen voor België € 0,39 per Bancontact-betaling. We konden niet bevestigen welk tarief geldt.", ON_REQUEST,
-     ("mollie.com, pagina Pricing", "https://www.mollie.com/pricing")),
+     "Betaalaanbieder voor online betalingen en betalingen in de zaak.",
+     ["Bancontact online: € 0,39 per betaling",
+      "Visa en Mastercard van particulieren uit Europa: 1,80% + € 0,25",
+      "Geen maandelijkse kost en geen opstartkost voor online betalingen"],
+     "Publieke tarieven.", IN_TOOL,
+     ("mollie.com, Belgische pagina Tarieven", "https://www.mollie.com/be/pricing")),
     ("Stripe", "Betaalplatform voor webshops en apps",
      "Stripe laat ondernemingen in België online Bancontact en kaarten aanvaarden.",
-     ["Bancontact beschikbaar voor Belgische accounts", "Terugbetalingen volledig of gedeeltelijk mogelijk"],
-     "Het tarief voor België keken we niet na.", ON_REQUEST,
-     ("docs.stripe.com, pagina Bancontact", "https://docs.stripe.com/payments/bancontact")),
+     ["Bancontact online: € 0,35 per betaling",
+      "Standaardkaarten uit de Europese Economische Ruimte: 1,5% + € 0,25",
+      "Geen opstartkost; tarieven op maat voor grote volumes"],
+     "Publieke tarieven.", IN_TOOL,
+     ("stripe.com, Belgische pagina Pricing", "https://stripe.com/en-be/pricing")),
     ("Bancontact Pro", "Alleen Bancontact en Wero, tegen een vast bedrag",
      "De betaaldienst van Bancontact Company werkt ook in een webshop, met een betaalknop.",
      ["€ 0,20 per online betaling en € 18 per jaar, volgens KBC",
@@ -245,12 +249,14 @@ def monogram(name: str) -> str:
 
 def card(name, tagline, desc, points, price, tag, source) -> str:
     lis = "".join(f"<li>{esc(p)}</li>" for p in points)
+    slug = PROVIDER_SLUGS.get(name)
+    more = f'<p><a href="aanbieders/{slug}.html">Tarieven en berekening van {esc(name.split(" Tap")[0].replace(" Soft", ""))}</a></p>' if slug else ""
     return f"""<article class="card">
   <div class="card-head"><div class="mono" aria-hidden="true">{esc(monogram(name))}</div><div><h2>{esc(name)}</h2><p>{esc(tagline)}</p></div></div>
   <span class="tag">{esc(tag)}</span>
   <p>{esc(desc)}</p>
   <div><h3>Wat de aanbieder zelf vermeldt</h3><ul class="checks">{lis}</ul></div>
-  <div class="card-foot"><p><strong>Prijs:</strong> {esc(price)}</p><p class="source">Bron: <a href="{source[1]}" rel="noopener">{esc(source[0])}</a>, nagekeken op {CHECKED if tag == IN_TOOL or name in RECHECKED else CHECKED_OTHER}.</p></div>
+  <div class="card-foot"><p><strong>Prijs:</strong> {esc(price)}</p>{more}<p class="source">Bron: <a href="{source[1]}" rel="noopener">{esc(source[0])}</a>, nagekeken op {CHECKED if tag == IN_TOOL or name in RECHECKED else CHECKED_OTHER}.</p></div>
 </article>"""
 
 
@@ -266,7 +272,7 @@ def closing(title: str, text: str) -> str:
 DISCLAIMER = ("Alle merknamen zijn eigendom van hun respectieve houders. Vermelding dient enkel ter identificatie "
               "en is gebaseerd op publiek beschikbare informatie. De bedrijven zijn geen partner van deze site en "
               "hebben de teksten niet bevestigd. Staat jouw bedrijf hier nog niet bij? "
-              '<a href="index.html#aanbieders">Neem contact met ons op</a>.')
+              '<a href="index.html#aanbieders">Lees meer voor aanbieders</a>.')
 
 
 def listing(filename, key, title, desc, h1, lead, items, extra="") -> None:
