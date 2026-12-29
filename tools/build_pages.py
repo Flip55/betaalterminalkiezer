@@ -14,7 +14,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from layout import BRAND, CHECKED, CTA_LABEL, foot, head  # noqa: E402
+from layout import BRAND, CHECKED, CHECKED_OTHER, CTA_LABEL, foot, head  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -63,7 +63,7 @@ TERMINALS = [
      ["Bancontact in de zaak: € 0,14 per betaling",
       "Visa, Mastercard en Maestro van particulieren uit Europa: 1,69%",
       "Pakketten van € 0 tot € 19,99 per maand, naargelang het aantal terminals",
-      "Tarieven geldig vanaf 16 september 2026"],
+      "Tarieven geldig vanaf 3 december 2026"],
      "Publieke tarieven. De toestellen staan niet op de tarievenpagina.", IN_TOOL,
      ("viva.com, pagina Tarieven", "https://www.viva.com/nl-be/pricing")),
     ("Mollie", "Terminal en online betalingen bij één aanbieder",
@@ -95,11 +95,11 @@ WL_TAP = ("worldline.com, pagina Tap on Mobile", "https://worldline.com/nl-be/ho
 
 SOFT = [
     ("Worldline Tap on Mobile", "App die van je smartphone een terminal maakt",
-     "App van Worldline voor contactloze betalingen op een Android-toestel of iPhone, zonder betaalterminal.",
+     "App van Worldline voor contactloze betalingen op je smartphone, zonder betaalterminal.",
      ["Geen maandelijkse kosten en geen activatiekost",
       "Vanaf € 0,13 per transactie",
-      "Volgens KBC, dat de app aanbiedt: € 0,13 per Belgische debetbetaling en 1,40% + € 0,10 per kredietkaart",
-      "Fooien aannemen kan in de app"],
+      "€ 0,13 per Belgische debetbetaling en 1,40% + € 0,10 per kredietkaart",
+      "Werkt op Android 12 of hoger; voor iPhone is er een apart aanbod"],
      "Publieke tarieven.", IN_TOOL, WL_TAP),
     ("myPOS Tap to Pay", "Betalen op je telefoon, inbegrepen in elke formule",
      "Tap to Pay op je telefoon zit in de drie formules van myPOS. Er staat geen apart tarief voor op de tarievenpagina.",
@@ -192,7 +192,7 @@ REGISTERS = [
      ("untill.com", "https://untill.com/products")),
     ("Caresta", "Kassa huren voor één vast bedrag per maand",
      "Leverancier uit Merksem met een pakket van hardware, software en ondersteuning, geïnstalleerd in je zaak.",
-     ["Huur: € 139 per maand zonder btw, minstens 12 maanden",
+     ["Huur: € 139 per maand zonder btw (Caresta Flex)",
       "Installatie: € 399 eenmalig, zonder btw",
       "Voor horeca, bakkers, frituren, slagers en winkels",
       "Kan gekoppeld worden aan de blackbox 2.0"],
@@ -230,6 +230,10 @@ REGISTERS = [
 ]
 
 
+# cards outside the calculator whose source was read again on CHECKED
+RECHECKED = {"Lightspeed", "Caresta", "URBANPOS"}
+
+
 def esc(s: str) -> str:
     return html.escape(s)
 
@@ -246,7 +250,7 @@ def card(name, tagline, desc, points, price, tag, source) -> str:
   <span class="tag">{esc(tag)}</span>
   <p>{esc(desc)}</p>
   <div><h3>Wat de aanbieder zelf vermeldt</h3><ul class="checks">{lis}</ul></div>
-  <div class="card-foot"><p><strong>Prijs:</strong> {esc(price)}</p><p class="source">Bron: <a href="{source[1]}" rel="noopener">{esc(source[0])}</a>, nagekeken op {CHECKED}.</p></div>
+  <div class="card-foot"><p><strong>Prijs:</strong> {esc(price)}</p><p class="source">Bron: <a href="{source[1]}" rel="noopener">{esc(source[0])}</a>, nagekeken op {CHECKED if tag == IN_TOOL or name in RECHECKED else CHECKED_OTHER}.</p></div>
 </article>"""
 
 
@@ -268,7 +272,7 @@ DISCLAIMER = ("Alle merknamen zijn eigendom van hun respectieve houders. Vermeld
 def listing(filename, key, title, desc, h1, lead, items, extra="") -> None:
     n_tool = sum(1 for t in items if t[5] == IN_TOOL)
     page = (
-        head(title + " | " + BRAND, desc, "", key)
+        head(title + " | " + BRAND, desc, "", key, path=filename)
         + f"""<div class="page-head">
   <h1>{h1}</h1>
   <p class="lead">{lead.format(n=len(items), tool=n_tool)}</p>{extra}
@@ -277,7 +281,7 @@ def listing(filename, key, title, desc, h1, lead, items, extra="") -> None:
 <div class="cards">
 {chr(10).join(card(*t) for t in items)}
 </div>
-<p class="source">Tarieven nagekeken op {CHECKED}. Eerst staan de aanbieders uit de rekentool, daarna de andere. De volgorde is geen rangschikking. {DISCLAIMER}</p>
+<p class="source">Tarieven van de rekentool nagekeken op {CHECKED}; de datum van elke andere bron staat op de kaart. Eerst staan de aanbieders uit de rekentool, daarna de andere. De volgorde is geen rangschikking. {DISCLAIMER}</p>
 """
         + closing("Welke oplossing is voor jouw zaak het goedkoopst?",
                   "Beantwoord enkele korte vragen. Je ziet per aanbieder de geschatte maandkost, met de berekening erbij.")
@@ -311,7 +315,7 @@ def build() -> None:
     page = (
         head("Kassasystemen in België: leveranciers en prijzen | " + BRAND,
              "Overzicht van leveranciers van kassasystemen voor horeca en winkels in België.",
-             "", "kassa")
+             "", "kassa", path="kassasystemen.html")
         + f"""<div class="page-head">
   <h1>Kassasystemen voor horeca en winkels op een rij</h1>
   <p class="lead">Een kassa kies je vaak samen met je betaaloplossing. Dit zijn {len(REGISTERS)} leveranciers, met de prijs als ze die zelf publiceren.</p>
@@ -321,7 +325,7 @@ def build() -> None:
 <div class="cards">
 {chr(10).join(card(*r) for r in REGISTERS)}
 </div>
-<p class="source">Nagekeken op {CHECKED}. Eerst staan de leveranciers met publieke prijzen, daarna de andere. De volgorde is geen rangschikking. {DISCLAIMER}</p>
+<p class="source">De datum waarop we elke bron nakeken, staat op de kaart. Eerst staan de leveranciers met publieke prijzen, daarna de andere. De volgorde is geen rangschikking. {DISCLAIMER}</p>
 """
         + closing("Eerst weten wat betaald worden je kost?",
                   "De rekentool toont in één minuut wat elke betaaloplossing jou per maand kost. Daarna kies je de kassa die erbij past.")

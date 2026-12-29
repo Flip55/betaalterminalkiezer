@@ -182,7 +182,7 @@ section.band{padding:64px 0;border-top:1px solid var(--line)}
 .posts{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink);display:grid}
 .posts li{padding:24px 0;border-bottom:1px solid var(--line)}
 .posts a{text-decoration:none}
-.posts a:hover h2{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px}
+.posts a:hover h2,.posts a:hover h3{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px}
 .posts h2{font-size:1.4rem;margin-bottom:.35em}
 .posts p{margin:0 0 .4em;max-width:52ch}
 .post{max-width:680px;padding:20px 0 40px;font-size:18px;line-height:1.65}
@@ -213,3 +213,12 @@ footer.site a{color:var(--muted)}
   html{scroll-behavior:auto}
   .quiz-progress i{transition:none}
 }
+
+/* Blog: themes on the overview and tables in articles */
+.blog-cat{margin-top:40px}
+.blog-cat h2{font-size:1.5rem;margin-bottom:4px}
+.posts h3{font-family:var(--display);font-size:1.25rem;line-height:1.25;margin:0 0 6px}
+.post table{width:100%;border-collapse:collapse;margin:16px 0 20px;font-size:.97rem}
+.post th,.post td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.post th{font-weight:600;border-bottom:2px solid var(--ink)}
+.post td:last-child,.post th:last-child{padding-right:0}

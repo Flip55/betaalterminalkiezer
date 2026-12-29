@@ -1,4 +1,4 @@
-/* Betaaloplossingkiezer: werking van de rekenquiz. Teksten en tarieven staan in quiz-config.js. */
+/* Betaalvergelijker: werking van de rekenquiz. Teksten en tarieven staan in quiz-config.js. */
 (function () {
   "use strict";
 

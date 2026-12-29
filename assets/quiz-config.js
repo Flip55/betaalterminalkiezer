@@ -1,5 +1,5 @@
 /*
- * Betaaloplossingkiezer: alle teksten, vragen, antwoorden en tarieven.
+ * Betaalvergelijker: alle teksten, vragen, antwoorden en tarieven.
  * Pas hier aan wat je wil wijzigen; quiz.js bevat alleen de werking.
  *
  * TARIEVEN
@@ -23,7 +23,7 @@
  */
 window.QUIZ_CONFIG = {
   storageKey: "bok-calculator-v2",
-  checkedOn: "23 november 2026",
+  checkedOn: "29 december 2026",
 
   /* Aannames van de berekening. Zichtbaar op de resultaatpagina. */
   assumptions: {
@@ -265,10 +265,11 @@ window.QUIZ_CONFIG = {
           credit: { pct: 0.014, fixed: 0.10 },
           oneOff: [],
           notes: [
-            "Geen maandelijkse kosten en geen activatiekost. Je hebt een Android-toestel of iPhone met NFC nodig.",
+            "Geen maandelijkse kosten en geen activatiekost. Je hebt een smartphone met NFC nodig.",
             "Alleen contactloze betalingen.",
-            "Worldline vermeldt 'vanaf € 0,13 per transactie'. De tarieven per kaartsoort komen van de pagina van KBC, dat Tap on Mobile van Worldline aanbiedt.",
-            "We keken niet na of de jaarlijkse compliancekost van Worldline ook voor de app geldt."
+            "De app werkt op Android 12 of hoger. Voor iPhone heeft Worldline een apart aanbod, Tap to Pay op iPhone.",
+            "Voor zakelijke kaarten en kaarten van buiten Europa rekent Worldline 1,20% extra.",
+            "Op de pagina van Tap on Mobile staat geen jaarlijkse kost."
           ]
         }
       ],
@@ -497,7 +498,7 @@ window.QUIZ_CONFIG = {
         }
       ],
       sources: [
-        { label: "viva.com, pagina Tarieven (geldig vanaf 16/09/2026)", url: "https://www.viva.com/nl-be/pricing" }
+        { label: "viva.com, pagina Tarieven (geldig vanaf 3/12/2026)", url: "https://www.viva.com/nl-be/pricing" }
       ]
     },
     {

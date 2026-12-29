@@ -4,8 +4,10 @@ index.html is written by hand and repeats the same header and footer markup.
 """
 import html
 
-BRAND = "Betaaloplossingkiezer"
-CHECKED = "23 november 2026"
+BRAND = "Betaalvergelijker"
+SITE = "https://betaalvergelijker.be/"
+CHECKED = "29 december 2026"  # tariffs used by the calculator
+CHECKED_OTHER = "23 november 2026"  # cards and facts that are not in the calculator
 NOTE = ""  # text for a notice bar above the header; empty means no bar
 
 NAV = [
@@ -19,7 +21,7 @@ CTA_LABEL = "Bereken mijn maandkost"
 FONTS = "https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;600&display=swap"
 
 
-def head(title: str, description: str, prefix: str, active: str, note: str = NOTE) -> str:
+def head(title: str, description: str, prefix: str, active: str, note: str = NOTE, path: str = "") -> str:
     current = ' aria-current="page"'
     links = "".join(
         f'<a href="{prefix}{href}"{current if key == active else ""}>{label}</a>'
@@ -33,6 +35,7 @@ def head(title: str, description: str, prefix: str, active: str, note: str = NOT
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(description)}">
+<link rel="canonical" href="{SITE}{path}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="{FONTS}" rel="stylesheet">
